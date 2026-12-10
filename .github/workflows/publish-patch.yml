@@ -1,4 +1,4 @@
-name: Publish patch changes
+name: Publish DXVK updates
 on:
   push:
     branches: [main]
@@ -9,26 +9,59 @@ on:
       - patch-notes.json
       - .github/workflows/publish-patch.yml
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Operation
+        type: choice
+        default: Validate patch
+        options:
+          - Validate patch
+          - Publish patch
+          - Publish updater
+  schedule:
+    - cron: '17,47 * * * *'
 permissions:
   contents: write
+env:
+  UPDATER_SOURCE_SHA: 04681fb0c538108c1ecd14798f428bcdf22325b2
 concurrency:
-  group: dxvk-patch-feed
+  group: dxvk-${{ inputs.operation == 'Publish updater' && 'updater-release' || 'patch-feed' }}
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.repository == 'duckfudge/eldewrito-dxvk'
+    if: github.repository == 'duckfudge/eldewrito-dxvk' && github.ref == 'refs/heads/main' && inputs.operation != 'Publish updater'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: duckfudge/eldewrito-dxvk-updater
-          ref: main
+          ref: ${{ env.UPDATER_SOURCE_SHA }}
           persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.13'
       - name: Validate and publish the current patch
         env:
+          PUBLISH_TOKEN: ${{ inputs.operation != 'Validate patch' && github.token || '' }}
+        run: python scripts/publish_patch.py ${{ inputs.operation == 'Validate patch' && '--dry-run' || '' }}
+  release-updater:
+    if: github.repository == 'duckfudge/eldewrito-dxvk' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.operation == 'Publish updater'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: duckfudge/eldewrito-dxvk-updater
+          ref: ${{ env.UPDATER_SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest
+      - run: python scripts/build_windows.py
+      - name: Publish the verified updater
+        env:
           PUBLISH_TOKEN: ${{ github.token }}
-        run: python scripts/publish_patch.py
+        run: python scripts/publish_release.py
