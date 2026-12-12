@@ -23,7 +23,7 @@ on:
 permissions:
   contents: read
 env:
-  UPDATER_SOURCE_SHA: 1cd75b6b59d28756c7670d7c0a67acdb4de4b6a2
+  UPDATER_SOURCE_SHA: 1621712f7e2bdb9bb2ea47740252a76b57341b3e
 jobs:
   validate:
     if: github.repository == 'duckfudge/eldewrito-dxvk' && github.ref == 'refs/heads/main' && inputs.operation == 'Validate patch'
