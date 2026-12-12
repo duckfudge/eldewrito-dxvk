@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "1.1.4",
-  "source_commit": "04681fb0c538108c1ecd14798f428bcdf22325b2",
-  "size": 14162835,
-  "sha256": "5920324c13ebfb16a70e210a2a7986ebecbccdab3558b5f3b5f098c1489f2e63",
-  "published_at": "2026-12-10T20:05:25Z",
-  "summary": "Protect patch backups and program recovery, improve offline and keyboard controls, and update the bundled HTTPS libraries."
+  "version": "1.1.5",
+  "source_commit": "1cd75b6b59d28756c7670d7c0a67acdb4de4b6a2",
+  "size": 14168813,
+  "sha256": "98d19bbfb18ca76c46c2e8d08a62baaf2102b281156bf43c9be071e43e8487e5",
+  "published_at": "2026-12-12T20:43:41Z",
+  "summary": "Protect local edits and backups during recovery, refresh changed installation previews, preserve the selected game on restart, and improve download cancellation and keyboard navigation."
 }
