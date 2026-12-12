@@ -21,43 +21,53 @@ on:
   schedule:
     - cron: '17 20 * * *' # Daily fallback at 20:17 UTC
 permissions:
-  contents: write
+  contents: read
 env:
-  UPDATER_SOURCE_SHA: 04681fb0c538108c1ecd14798f428bcdf22325b2
-concurrency:
-  group: dxvk-${{ inputs.operation == 'Publish updater' && 'updater-release' || 'patch-feed' }}
-  cancel-in-progress: false
+  UPDATER_SOURCE_SHA: 1cd75b6b59d28756c7670d7c0a67acdb4de4b6a2
 jobs:
-  publish:
-    if: github.repository == 'duckfudge/eldewrito-dxvk' && github.ref == 'refs/heads/main' && inputs.operation != 'Publish updater'
+  validate:
+    if: github.repository == 'duckfudge/eldewrito-dxvk' && github.ref == 'refs/heads/main' && inputs.operation == 'Validate patch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: duckfudge/eldewrito-dxvk-updater
           ref: ${{ env.UPDATER_SOURCE_SHA }}
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - &python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.13'
+      - name: Check the current patch without publishing
+        env:
+          VALIDATE_TOKEN: ${{ github.token }}
+        run: python scripts/publish_patch.py --dry-run
+  publish:
+    if: github.repository == 'duckfudge/eldewrito-dxvk' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.operation == 'Publish patch')
+    concurrency: dxvk-patch-feed
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *checkout
+      - *python
       - name: Validate and publish the current patch
         env:
-          PUBLISH_TOKEN: ${{ inputs.operation != 'Validate patch' && github.token || '' }}
-        run: python scripts/publish_patch.py ${{ inputs.operation == 'Validate patch' && '--dry-run' || '' }}
+          PUBLISH_TOKEN: ${{ github.token }}
+        run: python scripts/publish_patch.py
   release-updater:
     if: github.repository == 'duckfudge/eldewrito-dxvk' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.operation == 'Publish updater'
+    concurrency: dxvk-updater-release
+    permissions:
+      contents: write
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: duckfudge/eldewrito-dxvk-updater
-          ref: ${{ env.UPDATER_SOURCE_SHA }}
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.13'
+      - *checkout
+      - *python
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest
       - run: python scripts/build_windows.py
