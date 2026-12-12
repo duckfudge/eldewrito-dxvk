@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "1.1.5",
-  "source_commit": "1cd75b6b59d28756c7670d7c0a67acdb4de4b6a2",
-  "size": 14168813,
-  "sha256": "98d19bbfb18ca76c46c2e8d08a62baaf2102b281156bf43c9be071e43e8487e5",
-  "published_at": "2026-12-12T20:43:41Z",
-  "summary": "Protect local edits and backups during recovery, refresh changed installation previews, preserve the selected game on restart, and improve download cancellation and keyboard navigation."
+  "version": "1.1.6",
+  "source_commit": "1621712f7e2bdb9bb2ea47740252a76b57341b3e",
+  "size": 14176399,
+  "sha256": "f9e1b63209e7f67602584a597b5bedba12fb6572d0065c7004a66d26183d4ee1",
+  "published_at": "2026-12-12T21:30:09Z",
+  "summary": "Protect local edits and backups during interruptions, recover older updates, recheck game builds before changes, and keep downloads and keyboard controls responsive."
 }
