@@ -19,7 +19,7 @@ on:
           - Publish patch
           - Publish updater
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '17 20 * * *' # Daily fallback at 20:17 UTC
 permissions:
   contents: write
 env:
