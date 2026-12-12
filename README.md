@@ -2,14 +2,19 @@
 
 ## Patch updater for Windows
 
-[Download ElDewrito DXVK Updater 1.1.4](https://github.com/duckfudge/eldewrito-dxvk/releases/tag/updater-v1.1.4).
+[Download ElDewrito DXVK Updater 1.1.5](https://github.com/duckfudge/eldewrito-dxvk/releases/tag/updater-v1.1.5).
 Extract the entire ZIP and run `ElDewritoDXVKUpdater.exe`. Python is included.
 Players using 1.0.x must install this ZIP manually once, preferably in a fresh
 folder. Keep `_dxvk_updater` beside the executable. Future program updates are
 offered inside the app and ask separately from patch installation.
 If an update from 1.1.0 or 1.1.1 fails, extract the latest ZIP to a fresh folder
-and keep the old folder/cache. Version 1.1.4 lets you restore while GitHub is
-unreachable and use Tab, Enter, or Space to operate the updater.
+and keep the old folder/cache. The first restart uses your existing helper.
+Check your selected game folder after upgrading from an older release.
+
+Version 1.1.5 protects edits made after an interruption, checks the list of
+files again before installation and keeps keyboard focus in view. If recovery
+detects conflicting edits, save them separately and keep `.dxvk-updater` intact.
+
 Choose your game folder containing `eldorado.exe`; the app checks for patches when
 opened and asks before installing. It also offers repair and restore controls.
 Keep the game closed while installing or restoring a patch.
